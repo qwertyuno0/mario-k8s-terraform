@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: mario-stateful
+
+spec:
+  serviceName: mario-headless
+
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: mario
+
+  template:
+    metadata:
+      labels:
+        app: mario
+
+    spec:
+      containers:
+        - name: mario
+          image: sevenajay/mario:latest
+
+          ports:
+            - containerPort: 80
+
+          volumeMounts:
+            - name: mario-data
+              mountPath: /data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: mario-data
+
+      spec:
+        accessModes:
+          - ReadWriteOnce
+
+        resources:
+          requests:
+            storage: 200Mi
